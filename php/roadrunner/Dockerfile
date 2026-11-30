@@ -9,7 +9,7 @@ ARG IPE_PROCESSOR_COUNT=2
 LABEL authors="Tomas Vojik"
 LABEL maintainer="Tomas Vojik <vojik@esoul.cz>"
 
-COPY --from=ghcr.io/mlocati/php-extension-installer:2.13.2@sha256:4fd45396c16685266d32bf147a24ecd5e81029d3820295895bf4a90131190ac9 /usr/bin/install-php-extensions /usr/local/bin/
+COPY --from=ghcr.io/mlocati/php-extension-installer:2.13.4@sha256:584fcc217b94a10187367552f6571cd8680ee4bf22bd752f1087a7d55e35e7de /usr/bin/install-php-extensions /usr/local/bin/
 
 # Keep slow, stable telemetry/RPC extensions in their own cacheable layer.
 RUN install-php-extensions \
