@@ -38,12 +38,15 @@ FROM base AS laravel-minimal
 
 # pcntl: a queue worker enforces `--timeout` with an alarm signal; without the extension a job
 # that hangs blocks its worker for good.
+# gettext: the `i18n` template addon (ADR-0007 in esoul-infrastructure) uses the native driver of
+# `lsr/translations`, which reads compiled .mo catalogs through the gettext extension.
 RUN install-php-extensions \
     pdo_sqlite \
     pdo_mysql \
     sqlite3 \
     redis \
-    pcntl
+    pcntl \
+    gettext
 
 # ── Laravel ──────────────────────────────────────────────────────────────────
 FROM laravel-minimal AS laravel
