@@ -8,7 +8,7 @@ LABEL maintainer="Tomáš Vojík <vojik@esoul.cz>"
 
 # Add PHP extension installer, and PIE for the extensions whose PECL releases do not build on 8.6 yet (below)
 COPY --from=ghcr.io/mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
-COPY --from=ghcr.io/php/pie:1.5.5-bin /pie /usr/local/bin/pie
+COPY --from=ghcr.io/php/pie:1.6.1-bin /pie /usr/local/bin/pie
 
 # Allow Composer to fall back to source installs when dist downloads fail.
 RUN apk add --no-cache git
