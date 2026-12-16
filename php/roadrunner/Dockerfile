@@ -1,5 +1,6 @@
 ARG VERSION=8.5.12
-ARG ROADRUNNER_VERSION=2025.1.15
+# RoadRunner v3 (v6 plugins); renovate.json5 keeps it off the older, higher-numbered 2025.x line.
+ARG ROADRUNNER_VERSION=3.5.0
 
 FROM ghcr.io/roadrunner-server/roadrunner:${ROADRUNNER_VERSION} AS roadrunner-binary
 FROM php:${VERSION}-cli-alpine AS runtime
