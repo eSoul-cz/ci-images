@@ -92,8 +92,8 @@ pipeline {
 				catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
 					script {
 						node(env.AMD64_LABEL) {
-							// GitHub App credential: the password is a short-lived installation token.
-							withCredentials([usernamePassword(credentialsId: 'renovate', usernameVariable: 'RENOVATE_APP_ID', passwordVariable: 'RENOVATE_TOKEN')]) {
+							// GitHub App credential of the esoul-jenkins App: the password is a short-lived installation token.
+							withCredentials([usernamePassword(credentialsId: 'github-app-esoul', usernameVariable: 'RENOVATE_APP_ID', passwordVariable: 'RENOVATE_TOKEN')]) {
 								sh '''
 									docker run --rm \
 										-e RENOVATE_TOKEN \
