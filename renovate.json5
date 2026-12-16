@@ -71,8 +71,8 @@
       dependencyDashboardApproval: true,
     },
     {
-      // RoadRunner switched from 2025.x to v3 in Oct 2026; docker versioning ranks 2025.1.15 above 3.x,
-      // so only the v3 line is allowed.
+      // RoadRunner switched from 2025.x to v3 in Oct 2026; docker versioning ranks 2025.1.15 above 3.x, so
+      // versions numbered like the old 2025.x line are excluded. v3 and later majors stay allowed and arrive as major PRs.
       matchPackageNames: ['ghcr.io/roadrunner-server/roadrunner'],
       allowedVersions: '/^\\d{1,3}\\.\\d+\\.\\d+$/',
     },

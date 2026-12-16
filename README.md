@@ -76,7 +76,7 @@ Renovate runs self-hosted as the first stage of the nightly Jenkins pipeline (`m
 
 - PHP patch releases, grouped into one PR across `php/*/Dockerfile` and the `Jenkinsfile` tags/`VERSION` build args. Each directory stays on its PHP minor; new minors (e.g. 8.6) and new Node majors are added by hand.
 - The Playwright base image, created only after approval on the Dependency Dashboard issue, because consumers' `@playwright/test` version must match the image.
-- RoadRunner (the v3 line only: Docker versioning ranks the older 2025.x releases above v3), the digest-pinned PHP extension installer, the Trivy image in `scripts/trivy-scan.sh`, and Renovate itself.
+- RoadRunner from v3 on (the older 2025.x releases are excluded, because Docker versioning ranks them above v3), the digest-pinned PHP extension installer, the Trivy image in `scripts/trivy-scan.sh`, and Renovate itself.
 - The `eSoul-cz/guidelines` release in the `esoul-guidelines` image (`guidelinesVersion` in the `Jenkinsfile`), as a regular PR to review.
 
 Floating tags (`node:24-alpine`, `node:lts-alpine`, `pnpm@latest`) are not touched; the nightly build refreshes them. Pull-request builds do not build images, so review Renovate PRs before merging.
