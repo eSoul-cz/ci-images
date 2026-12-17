@@ -70,7 +70,7 @@ Arguments are those of `esoul-guidelines` (`init`, `sync`, `check`, `list`; see 
 
 ## Version updates (Renovate)
 
-Renovate runs self-hosted as the first stage of the nightly Jenkins pipeline (`master` only), in the Docker image pinned by `RENOVATE_IMAGE`. It authenticates as the `esoul-jenkins` GitHub App through the Jenkins GitHub App credential `github-app-esoul` (GitHub Branch Source plugin), which mints a short-lived installation token per run; the App's installation needs Contents, Pull requests, Issues and Commit statuses read/write and Checks and Metadata read on this repository. Failures mark only the `Renovate` stage `UNSTABLE`; untick the `RENOVATE` build parameter to skip it.
+Renovate runs self-hosted as the first stage of the nightly Jenkins pipeline (`master` only), in the Docker image pinned by `RENOVATE_IMAGE`. Besides this repository it serves the application repositories listed in `RENOVATE_REPOSITORIES` in the `Jenkinsfile` (now `eSoul-cz/lovecky_vycvik`); each of them keeps its own `renovate.json5`, which decides what and when it updates. It authenticates as the `esoul-jenkins` GitHub App through the Jenkins GitHub App credential `github-app-esoul` (GitHub Branch Source plugin), which mints a short-lived installation token per run; the App's installation needs Contents, Pull requests, Issues and Commit statuses read/write and Checks and Metadata read on every repository it serves. Failures mark only the `Renovate` stage `UNSTABLE`; untick the `RENOVATE` build parameter to skip it.
 
 `renovate.json5` makes it open update PRs on Monday mornings (Europe/Prague) for:
 

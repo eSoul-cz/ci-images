@@ -98,7 +98,7 @@ pipeline {
 									docker run --rm \
 										-e RENOVATE_TOKEN \
 										-e RENOVATE_PLATFORM=github \
-										-e RENOVATE_REPOSITORIES=eSoul-cz/ci-images \
+										-e RENOVATE_REPOSITORIES=eSoul-cz/ci-images,eSoul-cz/lovecky_vycvik \
 										-e RENOVATE_ONBOARDING=false \
 										-e RENOVATE_REQUIRE_CONFIG=required \
 										-e LOG_LEVEL=info \
