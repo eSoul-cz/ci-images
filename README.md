@@ -70,7 +70,7 @@ Arguments are those of `esoul-guidelines` (`init`, `sync`, `check`, `list`; see 
 
 ## Version updates (Renovate)
 
-Renovate runs self-hosted as the first stage of the nightly Jenkins pipeline (`master` only, at most 60 minutes), in the Docker image pinned by `RENOVATE_IMAGE`. It authenticates as the `esoul-jenkins` GitHub App through the Jenkins GitHub App credential `github-app-esoul` (GitHub Branch Source plugin), which mints a short-lived installation token per run. Failures mark only the `Renovate` stage `UNSTABLE`; untick the `RENOVATE` build parameter to skip it.
+Renovate runs self-hosted as the first stage of the nightly Jenkins pipeline (`master` only, at most 120 minutes), in the Docker image pinned by `RENOVATE_IMAGE`. It authenticates as the `esoul-jenkins` GitHub App through the Jenkins GitHub App credential `github-app-esoul` (GitHub Branch Source plugin), which mints a short-lived installation token per run. Failures mark only the `Renovate` stage `UNSTABLE`; untick the `RENOVATE` build parameter to skip it.
 
 It serves every `eSoul-cz` repository that carries a Renovate config (`renovate.json5` or another file Renovate reads); there is no list to maintain:
 

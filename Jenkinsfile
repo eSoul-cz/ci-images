@@ -105,8 +105,9 @@ pipeline {
 				// Soft step: Renovate problems must never block the nightly image build.
 				catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
 					script {
-						// A Renovate run that hangs must not hold back the image builds after it.
-						timeout(time: 60, unit: 'MINUTES') {
+						// A Renovate run that hangs must not hold back the image builds after it. A lookup dry run over the
+						// organisation took 21 minutes (Dec 2026); a real run also updates branches and lock files.
+						timeout(time: 120, unit: 'MINUTES') {
 							node(env.AMD64_LABEL) {
 								// GitHub App credential of the esoul-jenkins App: the password is a short-lived installation token.
 								withCredentials([usernamePassword(credentialsId: 'github-app-esoul', usernameVariable: 'RENOVATE_APP_ID', passwordVariable: 'RENOVATE_TOKEN')]) {
