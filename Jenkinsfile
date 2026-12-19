@@ -48,7 +48,12 @@ pipeline {
 		booleanParam(
 			name: 'RENOVATE',
 			defaultValue: true,
-			description: 'Run Renovate on master to open version-update PRs (see renovate.json5). Failures mark only the Renovate stage UNSTABLE.'
+			description: 'Run Renovate on master to open version-update PRs in every eSoul-cz repository with a Renovate config (see the README). Failures mark only the Renovate stage UNSTABLE.'
+		)
+		booleanParam(
+			name: 'RENOVATE_DRY_RUN',
+			defaultValue: false,
+			description: 'Run only the Renovate stage, as a lookup dry run: it logs the repositories it serves and the updates it would propose, writes nothing to GitHub, and builds no image. The only way the Renovate stage runs outside master.'
 		)
 	}
 
@@ -73,6 +78,14 @@ pipeline {
 
 		// Self-hosted Renovate; renovate.json5 bumps this version too.
 		RENOVATE_IMAGE = "renovate/renovate:44.257.9"
+		// Every eSoul-cz repository the esoul-jenkins App can see, except the template variants: those are published
+		// from eSoul-cz/app-templates, which overwrites their `main`. RENOVATE_REQUIRE_CONFIG below then keeps only the
+		// repositories that carry a Renovate config, so a repository opts in by having one.
+		RENOVATE_AUTODISCOVER_FILTER = "eSoul-cz/*,!eSoul-cz/template-*"
+		// One nightly run per repository: the default hourly limit (2) would cap it at two new PRs a night. The concurrent
+		// limit stays at Renovate's default of 10 open update PRs per repository; security PRs ignore both limits.
+		RENOVATE_PR_HOURLY_LIMIT = "0"
+		RENOVATE_PR_CONCURRENT_LIMIT = "10"
 	}
 
 	stages {
@@ -80,7 +93,8 @@ pipeline {
 		stage('Renovate') {
 			when {
 				expression { params.RENOVATE != false }
-				expression { !env.BRANCH_NAME || env.BRANCH_NAME == 'master' }
+				// Outside master only as a dry run, so no branch or pull request build can write to GitHub.
+				expression { !env.BRANCH_NAME || env.BRANCH_NAME == 'master' || params.RENOVATE_DRY_RUN == true }
 				expression {
 					def timerCauses = currentBuild.getBuildCauses('hudson.triggers.TimerTrigger$TimerTriggerCause')
 					def userCauses = currentBuild.getBuildCauses('hudson.model.Cause$UserIdCause')
@@ -91,19 +105,29 @@ pipeline {
 				// Soft step: Renovate problems must never block the nightly image build.
 				catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
 					script {
-						node(env.AMD64_LABEL) {
-							// GitHub App credential of the esoul-jenkins App: the password is a short-lived installation token.
-							withCredentials([usernamePassword(credentialsId: 'github-app-esoul', usernameVariable: 'RENOVATE_APP_ID', passwordVariable: 'RENOVATE_TOKEN')]) {
-								sh '''
-									docker run --rm \
-										-e RENOVATE_TOKEN \
-										-e RENOVATE_PLATFORM=github \
-										-e RENOVATE_REPOSITORIES=eSoul-cz/ci-images \
-										-e RENOVATE_ONBOARDING=false \
-										-e RENOVATE_REQUIRE_CONFIG=required \
-										-e LOG_LEVEL=info \
-										"$RENOVATE_IMAGE"
-								'''
+						// A Renovate run that hangs must not hold back the image builds after it.
+						timeout(time: 60, unit: 'MINUTES') {
+							node(env.AMD64_LABEL) {
+								// GitHub App credential of the esoul-jenkins App: the password is a short-lived installation token.
+								withCredentials([usernamePassword(credentialsId: 'github-app-esoul', usernameVariable: 'RENOVATE_APP_ID', passwordVariable: 'RENOVATE_TOKEN')]) {
+									// `-e RENOVATE_DRY_RUN` passes the variable only when it is set.
+									withEnv(params.RENOVATE_DRY_RUN == true ? ['RENOVATE_DRY_RUN=lookup'] : []) {
+										sh '''
+											docker run --rm \
+												-e RENOVATE_TOKEN \
+												-e RENOVATE_PLATFORM=github \
+												-e RENOVATE_AUTODISCOVER=true \
+												-e RENOVATE_AUTODISCOVER_FILTER \
+												-e RENOVATE_ONBOARDING=false \
+												-e RENOVATE_REQUIRE_CONFIG=required \
+												-e RENOVATE_PR_HOURLY_LIMIT \
+												-e RENOVATE_PR_CONCURRENT_LIMIT \
+												-e RENOVATE_DRY_RUN \
+												-e LOG_LEVEL=info \
+												"$RENOVATE_IMAGE"
+										'''
+									}
+								}
 							}
 						}
 					}
@@ -114,6 +138,7 @@ pipeline {
 		stage('Build + Push per-arch (parallel)') {
 			when {
 				beforeAgent true
+				expression { params.RENOVATE_DRY_RUN != true }
 				expression {
 					def timerCauses = currentBuild.getBuildCauses('hudson.triggers.TimerTrigger$TimerTriggerCause')
 					def userCauses = currentBuild.getBuildCauses('hudson.model.Cause$UserIdCause')
@@ -358,6 +383,7 @@ pipeline {
 			agent { label 'docker-manifest' }
 			when {
 				beforeAgent true
+				expression { params.RENOVATE_DRY_RUN != true }
 				expression {
 					def timerCauses = currentBuild.getBuildCauses('hudson.triggers.TimerTrigger$TimerTriggerCause')
 					def userCauses = currentBuild.getBuildCauses('hudson.model.Cause$UserIdCause')
@@ -398,6 +424,7 @@ pipeline {
 				beforeAgent true
 				allOf {
 					expression { params.SECURITY_SCAN != false }
+					expression { params.RENOVATE_DRY_RUN != true }
 					expression {
 						def timerCauses = currentBuild.getBuildCauses('hudson.triggers.TimerTrigger$TimerTriggerCause')
 						def userCauses = currentBuild.getBuildCauses('hudson.model.Cause$UserIdCause')

@@ -70,9 +70,18 @@ Arguments are those of `esoul-guidelines` (`init`, `sync`, `check`, `list`; see 
 
 ## Version updates (Renovate)
 
-Renovate runs self-hosted as the first stage of the nightly Jenkins pipeline (`master` only), in the Docker image pinned by `RENOVATE_IMAGE`. It authenticates as the `esoul-jenkins` GitHub App through the Jenkins GitHub App credential `github-app-esoul` (GitHub Branch Source plugin), which mints a short-lived installation token per run; the App's installation needs Contents, Pull requests, Issues and Commit statuses read/write and Checks and Metadata read on this repository. Failures mark only the `Renovate` stage `UNSTABLE`; untick the `RENOVATE` build parameter to skip it.
+Renovate runs self-hosted as the first stage of the nightly Jenkins pipeline (`master` only, at most 60 minutes), in the Docker image pinned by `RENOVATE_IMAGE`. It authenticates as the `esoul-jenkins` GitHub App through the Jenkins GitHub App credential `github-app-esoul` (GitHub Branch Source plugin), which mints a short-lived installation token per run. Failures mark only the `Renovate` stage `UNSTABLE`; untick the `RENOVATE` build parameter to skip it.
 
-`renovate.json5` makes it open update PRs on Monday mornings (Europe/Prague) for:
+It serves every `eSoul-cz` repository that carries a Renovate config (`renovate.json5` or another file Renovate reads); there is no list to maintain:
+
+- Autodiscovery takes every repository the App's installation can see, filtered by `RENOVATE_AUTODISCOVER_FILTER` in the `Jenkinsfile` (`eSoul-cz/*` without `eSoul-cz/template-*`). The template variants are left out because `eSoul-cz/app-templates` publishes them and overwrites their `main`; their dependencies are updated there.
+- `RENOVATE_REQUIRE_CONFIG=required` and `RENOVATE_ONBOARDING=false` skip a repository without a config: it gets no onboarding PR. A repository opts in by committing a config, as every project built from `eSoul-cz/app-templates` does.
+- Limits: no hourly limit (`RENOVATE_PR_HOURLY_LIMIT=0`; Renovate's default of 2 would allow two new PRs per repository and night) and at most 10 open update PRs per repository (`RENOVATE_PR_CONCURRENT_LIMIT`, Renovate's default). Security PRs ignore both. A repository's own config may set other values.
+- The App's installation needs Contents, Pull requests, Issues and Commit statuses read/write, Checks and Metadata read, and Dependabot alerts read (for Renovate's security PRs from GitHub's alerts) on the repositories.
+
+To see what a run would do, start a build with `RENOVATE_DRY_RUN` ticked, on `master` or on a pull request: Renovate runs as a lookup dry run (it lists the repositories it serves and the updates it found, and writes nothing to GitHub), and no image is built. A branch or pull-request build runs Renovate only this way.
+
+For this repository, `renovate.json5` makes it open update PRs on Monday mornings (Europe/Prague) for:
 
 - PHP patch releases, grouped into one PR across `php/*/Dockerfile` and the `Jenkinsfile` tags/`VERSION` build args. Each directory stays on its PHP minor; new minors (e.g. 8.6) and new Node majors are added by hand.
 - The Playwright base image, created only after approval on the Dependency Dashboard issue, because consumers' `@playwright/test` version must match the image.
