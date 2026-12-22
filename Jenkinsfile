@@ -50,6 +50,11 @@ pipeline {
 			defaultValue: true,
 			description: 'Run Renovate on master to open version-update PRs (see renovate.json5). Failures mark only the Renovate stage UNSTABLE.'
 		)
+		booleanParam(
+			name: 'RENOVATE_IGNORE_SCHEDULE',
+			defaultValue: false,
+			description: 'Manual builds only: Renovate opens its PRs now, whatever the schedule in renovate.json5 says (RENOVATE_FORCE schedule []).'
+		)
 	}
 
 	environment {
@@ -94,16 +99,22 @@ pipeline {
 						node(env.AMD64_LABEL) {
 							// GitHub App credential of the esoul-jenkins App: the password is a short-lived installation token.
 							withCredentials([usernamePassword(credentialsId: 'github-app-esoul', usernameVariable: 'RENOVATE_APP_ID', passwordVariable: 'RENOVATE_TOKEN')]) {
-								sh '''
-									docker run --rm \
-										-e RENOVATE_TOKEN \
-										-e RENOVATE_PLATFORM=github \
-										-e RENOVATE_REPOSITORIES=eSoul-cz/ci-images \
-										-e RENOVATE_ONBOARDING=false \
-										-e RENOVATE_REQUIRE_CONFIG=required \
-										-e LOG_LEVEL=info \
-										"$RENOVATE_IMAGE"
-								'''
+								// A manual build may ignore the schedule (RENOVATE_IGNORE_SCHEDULE); a scheduled one never does.
+								boolean scheduled = !currentBuild.getBuildCauses('hudson.triggers.TimerTrigger$TimerTriggerCause').isEmpty()
+								boolean ignoreSchedule = !scheduled && params.RENOVATE_IGNORE_SCHEDULE == true
+								withEnv(ignoreSchedule ? ['RENOVATE_FORCE={"schedule":[]}'] : []) {
+									sh '''
+										docker run --rm \
+											-e RENOVATE_TOKEN \
+											-e RENOVATE_FORCE \
+											-e RENOVATE_PLATFORM=github \
+											-e RENOVATE_REPOSITORIES=eSoul-cz/ci-images \
+											-e RENOVATE_ONBOARDING=false \
+											-e RENOVATE_REQUIRE_CONFIG=required \
+											-e LOG_LEVEL=info \
+											"$RENOVATE_IMAGE"
+									'''
+								}
 							}
 						}
 					}

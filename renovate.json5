@@ -56,10 +56,6 @@
       enabled: false,
     },
     {
-      matchPackageNames: ['php'],
-      groupName: 'PHP patch releases',
-    },
-    {
       // node/<major> directories track one major each; new majors are added by hand.
       matchPackageNames: ['node'],
       matchUpdateTypes: ['major'],
@@ -75,6 +71,19 @@
       // versions numbered like the old 2025.x line are excluded. v3 and later majors stay allowed and arrive as major PRs.
       matchPackageNames: ['ghcr.io/roadrunner-server/roadrunner'],
       allowedVersions: '/^\\d{1,3}\\.\\d+\\.\\d+$/',
+    },
+    {
+      // One PR for every non-major update, the PHP patch releases among them; each major in a PR of its own and
+      // security PRs apart (decided by the owner on 2026-12-22, as in esoul-infrastructure's ci/renovate/config.json5).
+      // Last, so that no rule above names another group for them. Playwright stays out: its updates wait for a tick
+      // in the Dependency Dashboard, and in the group that wait would hold back every other update.
+      matchPackageNames: ['!mcr.microsoft.com/playwright'],
+      matchUpdateTypes: ['minor', 'patch', 'pin', 'pinDigest', 'digest', 'lockFileMaintenance'],
+      groupName: 'all non-major dependencies',
+      groupSlug: 'all-non-major',
+      // The PHP patch releases need separateMinorPatch (above), which would name their branch
+      // renovate/patch-all-non-major; the group's branch topic keeps them in this one.
+      group: { branchTopic: 'all-non-major' },
     },
   ],
 }
