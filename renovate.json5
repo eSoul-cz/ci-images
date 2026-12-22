@@ -81,6 +81,9 @@
       matchUpdateTypes: ['minor', 'patch', 'pin', 'pinDigest', 'digest', 'lockFileMaintenance'],
       groupName: 'all non-major dependencies',
       groupSlug: 'all-non-major',
+      // The PHP patch releases need separateMinorPatch (above), which would name their branch
+      // renovate/patch-all-non-major; the group's branch topic keeps them in this one.
+      group: { branchTopic: 'all-non-major' },
     },
   ],
 }
