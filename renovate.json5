@@ -75,7 +75,9 @@
     {
       // One PR for every non-major update, the PHP patch releases among them; each major in a PR of its own and
       // security PRs apart (decided by the owner on 2026-12-22, as in esoul-infrastructure's ci/renovate/config.json5).
-      // Last, so that no rule above names another group for them.
+      // Last, so that no rule above names another group for them. Playwright stays out: its updates wait for a tick
+      // in the Dependency Dashboard, and in the group that wait would hold back every other update.
+      matchPackageNames: ['!mcr.microsoft.com/playwright'],
       matchUpdateTypes: ['minor', 'patch', 'pin', 'pinDigest', 'digest', 'lockFileMaintenance'],
       groupName: 'all non-major dependencies',
       groupSlug: 'all-non-major',
