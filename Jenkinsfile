@@ -100,20 +100,20 @@ pipeline {
 							// GitHub App credential of the esoul-jenkins App: the password is a short-lived installation token.
 							withCredentials([usernamePassword(credentialsId: 'github-app-esoul', usernameVariable: 'RENOVATE_APP_ID', passwordVariable: 'RENOVATE_TOKEN')]) {
 								// A manual build may ignore the schedule (RENOVATE_IGNORE_SCHEDULE); a scheduled one never does.
-								boolean ignoreSchedule = params.RENOVATE_IGNORE_SCHEDULE == true
-									&& currentBuild.getBuildCauses('hudson.triggers.TimerTrigger$TimerTriggerCause').isEmpty()
+								boolean scheduled = !currentBuild.getBuildCauses('hudson.triggers.TimerTrigger$TimerTriggerCause').isEmpty()
+								boolean ignoreSchedule = !scheduled && params.RENOVATE_IGNORE_SCHEDULE == true
 								withEnv(ignoreSchedule ? ['RENOVATE_FORCE={"schedule":[]}'] : []) {
-								sh '''
-									docker run --rm \
-										-e RENOVATE_TOKEN \
-										-e RENOVATE_FORCE \
-										-e RENOVATE_PLATFORM=github \
-										-e RENOVATE_REPOSITORIES=eSoul-cz/ci-images \
-										-e RENOVATE_ONBOARDING=false \
-										-e RENOVATE_REQUIRE_CONFIG=required \
-										-e LOG_LEVEL=info \
-										"$RENOVATE_IMAGE"
-								'''
+									sh '''
+										docker run --rm \
+											-e RENOVATE_TOKEN \
+											-e RENOVATE_FORCE \
+											-e RENOVATE_PLATFORM=github \
+											-e RENOVATE_REPOSITORIES=eSoul-cz/ci-images \
+											-e RENOVATE_ONBOARDING=false \
+											-e RENOVATE_REQUIRE_CONFIG=required \
+											-e LOG_LEVEL=info \
+											"$RENOVATE_IMAGE"
+									'''
 								}
 							}
 						}
