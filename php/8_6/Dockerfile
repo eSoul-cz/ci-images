@@ -13,10 +13,6 @@ COPY --from=ghcr.io/php/pie:1.6.4-bin /pie /usr/local/bin/pie
 # Allow Composer to fall back to source installs when dist downloads fail.
 RUN apk add --no-cache git
 
-# Install slow, stable telemetry/RPC extensions in their own cacheable layer.
-RUN install-php-extensions \
-    opentelemetry
-
 # Install some base extensions.
 RUN install-php-extensions \
     @composer \
@@ -48,6 +44,8 @@ RUN install-php-extensions \
 # - pcov does not compile on 8.6 in any branch: Xdebug is the coverage driver here (3.6.0alpha1, the first release that allows
 #   PHP 8.6; 3.5.x requires <8.6), off unless XDEBUG_MODE is set (`XDEBUG_MODE=coverage` in the composer test scripts).
 # - protobuf is left out: no 8.6-compatible version; google/protobuf's PHP runtime works without the extension (slower).
+# - opentelemetry: the open-telemetry/ext-opentelemetry PIE package (the same release as PECL). The PHP 8.6 images ship without
+#   PEAR, so install-php-extensions, which installs PECL modules with `pecl`, fails there (`pecl: not found`, build 13).
 RUN apk add --no-cache --virtual .pie-build $PHPIZE_DEPS linux-headers imagemagick-dev imap-dev krb5-dev openssl-dev \
     && apk add --no-cache imagemagick imagemagick-libs c-client krb5-libs \
     && pie install -n --make-parallel-jobs="${IPE_PROCESSOR_COUNT}" 'igbinary/igbinary:dev-master#2b1f5d62e3037b07c2a46499ac32091cdb41fb40' \
@@ -55,6 +53,7 @@ RUN apk add --no-cache --virtual .pie-build $PHPIZE_DEPS linux-headers imagemagi
     && pie install -n --make-parallel-jobs="${IPE_PROCESSOR_COUNT}" 'imagick/imagick:dev-master#55ed2e9fda264395636a2e27e51f31673f5566ab' \
     && pie install -n --make-parallel-jobs="${IPE_PROCESSOR_COUNT}" 'sirlouen/imap:1.1.2' \
     && pie install -n --make-parallel-jobs="${IPE_PROCESSOR_COUNT}" 'xdebug/xdebug:3.6.0alpha1' \
+    && pie install -n --make-parallel-jobs="${IPE_PROCESSOR_COUNT}" 'open-telemetry/ext-opentelemetry:1.5.0' \
     && echo 'xdebug.mode=off' > "$PHP_INI_DIR/conf.d/zz-xdebug-mode.ini" \
     && apk del .pie-build \
     && rm -rf /tmp/pie* ~/.pie ~/.cache
