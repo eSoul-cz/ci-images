@@ -160,8 +160,8 @@ pipeline {
 							versions: [
 								[
 									dir: 'php/8_4',
-									tags: ['8.4.28', '8.4'],
-									buildArgs: [VERSION: '8.4.28'],
+									tags: ['8.4.29', '8.4'],
+									buildArgs: [VERSION: '8.4.29'],
 									stages: [
 										[
 											target: 'base',
@@ -175,8 +175,8 @@ pipeline {
 								],
 								[
 									dir: 'php/8_5',
-									tags: ['8.5.13', '8.5', '8', 'latest'],
-									buildArgs: [VERSION: '8.5.13'],
+									tags: ['8.5.14', '8.5', '8', 'latest'],
+									buildArgs: [VERSION: '8.5.14'],
 									stages: [
 										[
 											target: 'base',
@@ -192,8 +192,8 @@ pipeline {
 									// PHP 8.6 test runs of packages; `8` and `latest` stay on 8.5. Extensions that do not
 									// compile on 8.6 yet are listed in php/8_6/Dockerfile.
 									dir: 'php/8_6',
-									tags: ['8.6.0', '8.6'],
-									buildArgs: [VERSION: '8.6.0'],
+									tags: ['8.6.1', '8.6'],
+									buildArgs: [VERSION: '8.6.1'],
 									stages: [
 										[
 											target: 'base',
@@ -215,8 +215,8 @@ pipeline {
 							versions: [
 								[
 									dir: 'php/roadrunner',
-									tags: ['8.5.13', '8.5', '8', 'latest'],
-									buildArgs: [VERSION: '8.5.13'],
+									tags: ['8.5.14', '8.5', '8', 'latest'],
+									buildArgs: [VERSION: '8.5.14'],
 									stages: [
 										[target: 'runtime',    imageSuffix: ''],
 										[target: 'roadrunner', imageSuffix: '-roadrunner']
@@ -232,8 +232,8 @@ pipeline {
 							versions: [
 								[
 									dir: 'php/base',
-									tags: ['8.5.13', '8.5', '8', 'latest'],
-									buildArgs: [VERSION: '8.5.13'],
+									tags: ['8.5.14', '8.5', '8', 'latest'],
+									buildArgs: [VERSION: '8.5.14'],
 									// Built sequentially so each stage reuses the previous layer cache
 									stages: [
 										[target: 'base',            imageSuffix: ''],
@@ -243,8 +243,8 @@ pipeline {
 								],
 								[
 									dir: 'php/base',
-									tags: ['8.4.28', '8.4'],
-									buildArgs: [VERSION: '8.4.28'],
+									tags: ['8.4.29', '8.4'],
+									buildArgs: [VERSION: '8.4.29'],
 									stages: [
 										[target: 'base',            imageSuffix: ''],
 										[target: 'laravel-minimal', imageSuffix: '-laravel-minimal'],
@@ -261,7 +261,7 @@ pipeline {
 									dir: 'esoul-guidelines',
 									// Tags follow the eSoul-cz/guidelines release the image carries: <release> (e.g. 0.3.3), <minor> (0.3), latest.
 									tags: [guidelinesVersion, guidelinesVersion.substring(0, guidelinesVersion.lastIndexOf('.')), 'latest'],
-									buildArgs: [VERSION: '8.5.13', GUIDELINES_VERSION: guidelinesVersion]
+									buildArgs: [VERSION: '8.5.14', GUIDELINES_VERSION: guidelinesVersion]
 								]
 							]
 						]
