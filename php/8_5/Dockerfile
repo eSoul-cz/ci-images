@@ -17,6 +17,11 @@ RUN install-php-extensions \
     opentelemetry \
     protobuf
 
+# redis is pinned. install-php-extensions 2.13.4 (its last release: the project is discontinued) answers phpredis 6.4's new
+# phpser prompt only if PECL's stable.txt says 6.4, but stable.txt still says 6.3.0 while pecl installs 6.4.0. The positional
+# answers then shift, `--enable-redis-phpser=yes` fails with "Cannot find php_phpser_api.h", and the build breaks depending on
+# the run (ci-images build 13; mlocati/docker-php-extension-installer#1414, closed without a fix). With the version named, the
+# check and the install agree. Lift the pin when these images move to mlocati/install-php-extensions, its successor.
 # Install some base extensions
 RUN install-php-extensions \
     @composer \
@@ -34,7 +39,7 @@ RUN install-php-extensions \
     opcache \
     pcov \
     pgsql \
-    redis \
+    redis-6.4.0 \
     sockets \
     zip \
     zlib \
