@@ -1,7 +1,7 @@
 # The Node 26 binary for the `node26` target; the Playwright image ships Node 24.
 FROM node:26-bookworm-slim AS node26-binary
 
-FROM mcr.microsoft.com/playwright:v1.63.0-noble AS base
+FROM mcr.microsoft.com/playwright:v1.66.1-noble AS base
 
 LABEL authors="Tomáš Vojík"
 LABEL maintainer="Tomáš Vojík <vojik@esoul.cz>"
