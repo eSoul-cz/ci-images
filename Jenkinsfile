@@ -77,7 +77,7 @@ pipeline {
 		TRIVY_IGNORE_UNFIXED = "true"
 
 		// Self-hosted Renovate; renovate.json5 bumps this version too.
-		RENOVATE_IMAGE = "renovate/renovate:45.54.0"
+		RENOVATE_IMAGE = "renovate/renovate:45.61.0"
 	}
 
 	stages {
